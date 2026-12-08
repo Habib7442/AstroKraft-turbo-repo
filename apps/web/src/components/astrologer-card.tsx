@@ -14,10 +14,6 @@ interface AstrologerCardProps {
   bookHref?: string;
 }
 
-function formatPrice(price: number) {
-  return `₹${price.toLocaleString("en-IN")}`;
-}
-
 export function AstrologerCard({ astrologer, categoryNameById, selected, className = "", bookHref }: AstrologerCardProps) {
   const categories = astrologer.astrologer_categories.slice(0, 3);
   const filledStars = Math.max(0, Math.min(5, Math.round(astrologer.rating)));
@@ -76,19 +72,18 @@ export function AstrologerCard({ astrologer, categoryNameById, selected, classNa
           </div>
         ) : null}
 
-        <div className="mt-auto flex items-center justify-between border-t border-surface-border pt-2.5">
-          <span className="text-sm font-bold text-gold">{astrologer.price ? formatPrice(astrologer.price) : "—"}</span>
-          {selected !== undefined ? (
+        {selected !== undefined ? (
+          <div className="mt-auto flex items-center justify-end border-t border-surface-border pt-2.5">
             <span className={`text-[11px] font-semibold ${selected ? "text-primary" : "text-ink-muted"}`}>
               {selected ? "Selected ✓" : "Tap to select"}
             </span>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
 
         {bookHref ? (
           <Link
             href={bookHref}
-            className="mt-2 block rounded-full bg-gold py-2 text-center text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-gold/90"
+            className={`${selected === undefined ? "mt-auto " : "mt-2 "}block rounded-full bg-gold py-2 text-center text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-gold/90`}
           >
             Book Now
           </Link>
