@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useAuth, useClerk } from "@clerk/nextjs";
 import type { ConsultationCategory } from "@astrokraft/db";
 import { logAnalyticsEvent } from "@astrokraft/analytics";
 import { loadRazorpayScript } from "@/lib/load-razorpay-script";
 import { TermsCheckbox } from "@/components/terms-checkbox";
+import { ConsultationCategoryGrid } from "@/components/consultation-category-grid";
+import { formatConsultationPrice, mergeConsultationCategories } from "@/lib/consultation-catalog";
 
 interface ConsultationBookingFlowProps {
   categories: ConsultationCategory[];
@@ -27,7 +30,10 @@ export function ConsultationBookingFlow({ categories, initialCategoryId, locale 
   const { isLoaded, isSignedIn } = useAuth();
   const { openSignIn } = useClerk();
 
-  const initialCategory = initialCategoryId ? categories.find((c) => c.id === initialCategoryId) ?? null : null;
+  const mergedCategories = mergeConsultationCategories(categories);
+  const initialCategory = initialCategoryId
+    ? mergedCategories.find((c) => c.id === initialCategoryId || c.slug === initialCategoryId) ?? null
+    : null;
 
   const [categoryId, setCategoryId] = useState<string | null>(initialCategory?.id ?? null);
   const [name, setName] = useState("");
@@ -47,7 +53,8 @@ export function ConsultationBookingFlow({ categories, initialCategoryId, locale 
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const selectedCategory = categories.find((c) => c.id === categoryId) ?? null;
+  const selectedCategory = mergedCategories.find((c) => c.id === categoryId) ?? null;
+  const enrichedSelected = selectedCategory;
   const canBook = Boolean(categoryId && name.trim().length > 0 && phone.trim().length >= 10 && termsAccepted);
 
   // Picking a category asks the visitor to sign in up front, before the form
@@ -198,29 +205,14 @@ export function ConsultationBookingFlow({ categories, initialCategoryId, locale 
     <div className="flex flex-col gap-8">
       {!categoryId ? (
         <div>
-          <div className="mb-4 flex items-center gap-2">
+          <div className="mb-2 flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-gold" />
             <h2 className="text-sm font-bold uppercase tracking-wide text-foreground">Select Consultation Category</h2>
           </div>
-          <p className="mb-4 text-xs text-ink-body">
-            We&rsquo;ll match you with the verified Vedic astrologer best suited to your question.
+          <p className="mb-6 text-xs text-ink-body sm:text-sm">
+            We&rsquo;ll match you with the verified Vedic astrologer or Vastu specialist best suited to your question.
           </p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                onClick={() => setCategoryId(category.id)}
-                style={{ backgroundColor: category.color ?? "#F1ECFA" }}
-                className="flex flex-col items-center gap-2 rounded-2xl p-4 text-center transition-transform hover:-translate-y-0.5"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl shadow-sm">
-                  {category.icon || "✨"}
-                </div>
-                <span className="text-xs font-bold uppercase text-foreground">{category.name}</span>
-              </button>
-            ))}
-          </div>
+          <ConsultationCategoryGrid categories={categories} locale={locale} onSelectCategory={setCategoryId} />
         </div>
       ) : null}
 
@@ -247,20 +239,35 @@ export function ConsultationBookingFlow({ categories, initialCategoryId, locale 
         </div>
       ) : null}
 
-      {categoryId && selectedCategory && !showAuthLoadingPlaceholder && !showSignInGate ? (
+      {categoryId && enrichedSelected && !showAuthLoadingPlaceholder && !showSignInGate ? (
         <div className="rounded-2xl border border-surface-border bg-surface-card p-6 shadow-sm">
           <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-surface-border bg-surface-tint/40 p-3">
             <div className="flex items-center gap-3">
-              <div
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl"
-                style={{ backgroundColor: selectedCategory.color ?? "#F1ECFA" }}
-              >
-                {selectedCategory.icon || "✨"}
-              </div>
+              {enrichedSelected.resolvedImageUrl ? (
+                <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-[#221A3D]">
+                  <Image
+                    src={enrichedSelected.resolvedImageUrl}
+                    alt={enrichedSelected.name}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </div>
+              ) : (
+                <div
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl"
+                  style={{ backgroundColor: enrichedSelected.color ?? "#F1ECFA" }}
+                >
+                  {enrichedSelected.icon || "✨"}
+                </div>
+              )}
               <div>
-                <p className="text-sm font-bold text-foreground">{selectedCategory.name}</p>
-                {selectedCategory.price ? (
-                  <p className="text-xs text-gold font-semibold">{formatPrice(selectedCategory.price)}</p>
+                <p className="text-sm font-bold text-foreground">{enrichedSelected.name}</p>
+                {enrichedSelected.resolvedDescription ? (
+                  <p className="line-clamp-1 text-xs text-ink-body">{enrichedSelected.resolvedDescription}</p>
+                ) : null}
+                {enrichedSelected.price ? (
+                  <p className="text-xs font-semibold text-gold">{formatConsultationPrice(enrichedSelected.price)}</p>
                 ) : null}
               </div>
             </div>
@@ -342,8 +349,8 @@ export function ConsultationBookingFlow({ categories, initialCategoryId, locale 
                 ? "Starting checkout…"
                 : !isSignedIn
                   ? "Sign In to Book"
-                  : selectedCategory.price
-                    ? `Pay ${formatPrice(selectedCategory.price)} & Book`
+                  : enrichedSelected.price
+                    ? `Pay ${formatConsultationPrice(enrichedSelected.price)} & Book`
                     : "Book Consultation"}
             </button>
             {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}

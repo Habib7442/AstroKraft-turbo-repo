@@ -48,14 +48,14 @@ export default async function ConsultationPage({ params, searchParams }: Consult
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto w-full max-w-5xl px-6 py-12 sm:py-16">
+      <div className="mx-auto w-full max-w-7xl px-6 py-12 sm:py-16">
         <div className="mb-10 text-left">
-          <h1 className="font-serif text-3xl font-bold text-foreground sm:text-4xl">Book a Consultation</h1>
+          <h1 className="font-serif text-3xl font-bold text-foreground sm:text-4xl">Choose Your Consultation</h1>
           <p className="mt-2 text-sm text-ink-body sm:text-base">
-            Get personalized guidance from our verified Vedic astrologers.
+            Personalised guidance for your Life, Space &amp; Business Growth.
           </p>
           <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-gold">
-            Matched with a verified Vedic astrologer for your question
+            Matched with a verified Vedic astrologer or Vastu specialist for your question
           </p>
         </div>
 

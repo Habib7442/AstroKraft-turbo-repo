@@ -4,6 +4,7 @@ import { createRazorpayOrder } from "@astrokraft/payments";
 import { PRIVACY_NOTICE_VERSION } from "@astrokraft/validators";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 import { ensureProfile } from "@/lib/ensure-profile";
+import { CATALOG_CONSULTATION_OFFERINGS } from "@/lib/consultation-catalog";
 
 export async function POST(req: NextRequest) {
   try {
@@ -38,19 +39,49 @@ export async function POST(req: NextRequest) {
     // assigns one afterward from the Consultations screen, based on
     // category and availability. Price is set per category rather than
     // read off any one astrologer's own rate.
-    const { data: category, error: categoryError } = await supabase
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(categoryId));
+    let { data: category, error: categoryError } = await supabase
       .from("consultation_categories")
       .select("id, name, price, is_active")
-      .eq("id", categoryId)
+      .eq(isUuid ? "id" : "slug", categoryId)
       .maybeSingle();
 
     if (categoryError) throw categoryError;
+
+    // If the offering comes from the built-in catalog and hasn't been seeded
+    // into Supabase yet, upsert it server-side with its canonical price.
+    if (!category && !isUuid) {
+      const catalogItem = CATALOG_CONSULTATION_OFFERINGS.find((o) => o.slug === categoryId);
+      if (catalogItem) {
+        const { data: upserted, error: upsertError } = await supabase
+          .from("consultation_categories")
+          .upsert(
+            {
+              name: catalogItem.name,
+              slug: catalogItem.slug,
+              icon: catalogItem.icon,
+              color: catalogItem.color,
+              price: catalogItem.price,
+              sort_order: catalogItem.sort_order,
+              is_active: true
+            },
+            { onConflict: "slug" }
+          )
+          .select("id, name, price, is_active")
+          .single();
+        if (upsertError) throw upsertError;
+        category = upserted;
+      }
+    }
+
     if (!category || !category.is_active) {
       return NextResponse.json({ error: "This consultation category is no longer available." }, { status: 400 });
     }
     if (!category.price || category.price <= 0) {
       return NextResponse.json({ error: "This consultation category has no price set yet." }, { status: 400 });
     }
+
+    const resolvedCategoryId = category.id;
 
     const amountInPaise = Math.round(category.price * 100);
     if (amountInPaise < 100) {
@@ -61,7 +92,7 @@ export async function POST(req: NextRequest) {
       .from("consultations")
       .insert({
         user_id: userId,
-        category_id: categoryId,
+        category_id: resolvedCategoryId,
         customer_name: customerName.trim(),
         customer_phone: customerPhone.trim(),
         kundli_details: { dob: dob || null, time_of_birth: timeOfBirth || null, place_of_birth: placeOfBirth || null },

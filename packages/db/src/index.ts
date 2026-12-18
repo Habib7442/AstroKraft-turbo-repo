@@ -181,12 +181,21 @@ export interface PushToken {
   created_at: string;
 }
 
+export type ConsultationGroupSlug =
+  | "astrology"
+  | "vastu"
+  | "business_vastu"
+  | "business_mentorship";
+
 export interface ConsultationCategory {
   id: string;
   name: string;
   slug: string;
   icon?: string;
   color?: string;
+  description?: string | null;
+  group_slug?: ConsultationGroupSlug | string | null;
+  image_url?: string | null;
   // Booking no longer lets the customer pick a specific astrologer (an
   // admin assigns one afterward), so price is set per category rather than
   // read off any one astrologer's own rate.
