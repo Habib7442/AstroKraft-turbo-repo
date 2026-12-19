@@ -93,7 +93,7 @@ export default async function GemstoneRecommendationSignPage({
             {gem.name} <span className="text-ink-muted">({gem.sanskritName})</span>
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-body">
-            Worn to {gem.reason}. Traditionally set in <strong>{gem.metal}</strong> and worn on the{" "}
+            In Vedic tradition, this stone {gem.reason}. Traditionally set in <strong>{gem.metal}</strong> and worn on the{" "}
             <strong>{gem.finger}</strong>, first worn on a <strong>{gem.day}</strong>.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">

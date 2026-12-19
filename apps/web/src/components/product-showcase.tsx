@@ -9,6 +9,12 @@ interface ProductShowcaseProps {
   bgClassName?: string;
   exploreHref?: string;
   exploreLabel?: string;
+  /**
+   * Preload the first two card images. Only the showcase nearest the top of
+   * the page should set this - when every showcase did, ~10 thumbnail
+   * preloads competed with the banner (the LCP image) for bandwidth.
+   */
+  prioritizeImages?: boolean;
 }
 
 export function ProductShowcase({
@@ -18,7 +24,8 @@ export function ProductShowcase({
   locale,
   bgClassName = "bg-background",
   exploreHref,
-  exploreLabel = "Explore All →"
+  exploreLabel = "Explore All →",
+  prioritizeImages = false
 }: ProductShowcaseProps) {
   if (products.length === 0) return null;
 
@@ -49,7 +56,7 @@ export function ProductShowcase({
               product={product}
               locale={locale}
               className="w-[220px] shrink-0 snap-start sm:w-[260px]"
-              priority={index < 2}
+              priority={prioritizeImages && index < 2}
             />
           ))}
         </div>

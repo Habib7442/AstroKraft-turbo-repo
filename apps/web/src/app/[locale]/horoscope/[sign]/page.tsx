@@ -90,7 +90,7 @@ export default async function HoroscopeSignPage({
     { question: `What does ${sign.name}'s horoscope say for today?`, answer: h.general },
     {
       question: `What is ${sign.name}'s lucky gemstone?`,
-      answer: `${sign.name} is ruled by ${sign.ruler}. The traditional gemstone for ${sign.ruler} is ${gemInfo?.name} (${gemInfo?.sanskritName}), said to ${gemInfo?.reason}.`
+      answer: `${sign.name} is ruled by ${sign.ruler}. The traditional gemstone for ${sign.ruler} is ${gemInfo?.name} (${gemInfo?.sanskritName}), a stone that, in Vedic tradition, ${gemInfo?.reason}.`
     },
     {
       question: `What is today's Moon sign and nakshatra?`,
@@ -187,8 +187,8 @@ export default async function HoroscopeSignPage({
 
         <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6 text-center">
           <p className="text-sm text-ink-body">
-            {sign.name} is ruled by <strong>{sign.ruler}</strong>. Wearing {gemInfo?.name} ({gemInfo?.sanskritName}) is
-            traditionally said to {gemInfo?.reason}.
+            {sign.name} is ruled by <strong>{sign.ruler}</strong>. In Vedic tradition,{" "}
+            {`${gemInfo?.name} (${gemInfo?.sanskritName})`} {gemInfo?.reason}.
           </p>
           <div className="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
             {gemProduct ? (

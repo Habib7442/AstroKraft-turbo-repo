@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getSupabaseClient } from "@/lib/supabase";
 import { isValidLocale } from "@/lib/locales";
-import { constructMetadata } from "@/lib/seo";
+import { breadcrumbSchema, constructMetadata, serviceSchema, toJsonLdString } from "@/lib/seo";
 import { ConsultationBookingFlow } from "@/components/consultation-booking-flow";
 
 // 5 min rather than 1 min - see [locale]/page.tsx for the same reasoning
@@ -46,8 +46,26 @@ export default async function ConsultationPage({ params, searchParams }: Consult
     .gt("price", 0)
     .order("sort_order", { ascending: true });
 
+  const prices = (categories ?? []).map((c) => Number(c.price)).filter((p) => Number.isFinite(p) && p > 0);
+  const jsonLd = [
+    serviceSchema({
+      name: "Vedic Astrology & Vastu Consultation",
+      description:
+        "Personalised one-to-one Vedic astrology and Vastu consultations with verified astrologers and Vastu specialists - career, love, finance, health, Kundli and education guidance.",
+      path: "/consultation",
+      serviceType: "Vedic astrology consultation",
+      priceINR: prices.length ? Math.min(...prices) : undefined,
+      highPriceINR: prices.length ? Math.max(...prices) : undefined
+    }),
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Book a Consultation", path: "/consultation" }
+    ])
+  ];
+
   return (
     <main className="min-h-screen bg-background">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdString(jsonLd) }} />
       <div className="mx-auto w-full max-w-7xl px-6 py-12 sm:py-16">
         <div className="mb-10 text-left">
           <h1 className="font-serif text-3xl font-bold text-foreground sm:text-4xl">Choose Your Consultation</h1>

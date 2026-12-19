@@ -7,7 +7,7 @@ import { getSupabaseClient, getSupabaseAdminClient } from "@/lib/supabase";
 import { isValidLocale } from "@/lib/locales";
 import { TierSelector } from "@/components/tier-selector";
 import { ProductReviews, type ReviewRow } from "@/components/product-reviews";
-import { constructMetadata, productSchema, toJsonLdString } from "@/lib/seo";
+import { breadcrumbSchema, constructMetadata, productSchema, serviceSchema, toJsonLdString } from "@/lib/seo";
 
 // 5 min rather than 1 min - see [locale]/page.tsx for the same reasoning
 // (repeated crawl/bot traffic every 60-90s was hitting this just past the
@@ -18,6 +18,42 @@ export const revalidate = 300;
 interface ProductDetail extends Product {
   categories: { name: string; slug: string } | null;
   product_variants: ProductVariant[];
+}
+
+/** Consultation / planning categories sell a service, not a shippable product. */
+function isServiceCategory(categorySlug?: string | null): boolean {
+  return !!categorySlug && /consultation|planning/.test(categorySlug);
+}
+
+const CATEGORY_PHRASES: Record<string, string> = {
+  "vedic-gemstones": "a lab-certified Vedic astrology gemstone",
+  rudraksha: "an authentic Rudraksha",
+  "crystal-bracelets": "a natural crystal bracelet",
+  "vastu-home-care-products": "a Vastu product for the home"
+};
+
+/**
+ * English summary for meta/schema descriptions. The admin `subtitle` is
+ * often just the Hindi name (e.g. "पन्ना"), which made a poor meta
+ * description on an English page - so prefer the real description, then
+ * fall back to a category-aware template that still names the subtitle.
+ */
+function productSummary(product: ProductDetail): string {
+  const description = product.description?.trim();
+  if (description) {
+    return description.length > 155 ? `${description.slice(0, 152).trimEnd()}...` : description;
+  }
+  // Only a short native-script name ("पन्ना") reads well in brackets; English
+  // marketing subtitles are left out of the template.
+  const subtitle = product.subtitle?.trim() ?? "";
+  const alias = subtitle && subtitle.length <= 40 && /[^\x00-\x7F]/.test(subtitle) ? ` (${subtitle})` : "";
+  const categorySlug = product.categories?.slug ?? "";
+  if (isServiceCategory(categorySlug)) {
+    return `Book ${product.title}${alias} with AstroKraft's Vastu and Vedic astrology experts in Silchar, Assam - consultations available across India.`;
+  }
+  const phrase = CATEGORY_PHRASES[categorySlug] ?? "a Vedic spiritual product";
+  const emi = product.emi_available ? ", EMI options" : "";
+  return `Buy ${product.title}${alias}, ${phrase}, from AstroKraft, Silchar. Pan-India delivery, secure checkout${emi}.`;
 }
 
 async function getProduct(slug: string): Promise<ProductDetail | null> {
@@ -81,7 +117,7 @@ export async function generateMetadata({
 
   return constructMetadata({
     title: product.title,
-    description: product.subtitle || product.description || undefined,
+    description: productSummary(product),
     path: `/products/${product.slug}`,
     locale: isValidLocale(locale) ? locale : "en",
     image: product.images?.[0]
@@ -111,20 +147,49 @@ export default async function ProductDetailPage({
   const prices = typedProduct.product_variants.map((v) => v.price).filter((p) => typeof p === "number");
   const inStock = typedProduct.product_variants.some((v) => v.stock > 0);
 
-  const schema = productSchema({
-    name: typedProduct.title,
-    description: typedProduct.subtitle || typedProduct.description || `${typedProduct.title} — lab-certified, ritual-ready gemstone from AstroKraft.`,
-    path: `/products/${typedProduct.slug}`,
-    image: typedProduct.images?.[0],
-    priceINR: prices.length > 0 ? Math.min(...prices) : 0,
-    availability: inStock ? "InStock" : "OutOfStock",
-    ratingValue: typedProduct.rating,
-    reviewCount: typedProduct.review_count
-  });
+  const summary = productSummary(typedProduct);
+  const lowPrice = prices.length > 0 ? Math.min(...prices) : 0;
+  const highPrice = prices.length > 0 ? Math.max(...prices) : 0;
+  const origins = Array.from(new Set(typedProduct.product_variants.map((v) => v.origin?.trim()).filter(Boolean)));
+  const productPath = `/products/${typedProduct.slug}`;
+  const category = typedProduct.categories;
+
+  const schema = isServiceCategory(category?.slug)
+    ? serviceSchema({
+        name: typedProduct.title,
+        description: summary,
+        path: productPath,
+        serviceType: category?.slug.includes("vastu") ? "Vastu Shastra consultation" : "Vedic astrology consultation",
+        image: typedProduct.images?.[0],
+        priceINR: prices.length > 0 ? lowPrice : undefined,
+        highPriceINR: prices.length > 0 ? highPrice : undefined
+      })
+    : productSchema({
+        name: typedProduct.title,
+        description: summary,
+        path: productPath,
+        image: typedProduct.images?.[0],
+        priceINR: lowPrice,
+        highPriceINR: highPrice,
+        offerCount: prices.length,
+        availability: inStock ? "InStock" : "OutOfStock",
+        // A single variant has one SKU that identifies the product; with tiers it's per-offer.
+        sku: typedProduct.product_variants.length === 1 ? typedProduct.product_variants[0].sku : undefined,
+        category: category?.name,
+        properties: origins.length === 1 ? [{ name: "Origin", value: origins[0]! }] : [],
+        ratingValue: typedProduct.rating,
+        reviewCount: typedProduct.review_count
+      });
+
+  const breadcrumbs = breadcrumbSchema([
+    { name: "Home", path: "/" },
+    ...(category ? [{ name: category.name, path: `/${category.slug}` }] : []),
+    { name: typedProduct.title, path: productPath }
+  ]);
 
   return (
     <main className="min-h-screen bg-background">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdString(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdString([schema, breadcrumbs]) }} />
 
       <div className="mx-auto w-full max-w-6xl px-6 pt-6">
         <Link href={`/${locale}`} className="text-xs font-semibold text-primary hover:underline">

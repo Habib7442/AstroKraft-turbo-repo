@@ -24,7 +24,7 @@ export async function GET() {
   ]);
 
   const shopLinks = (categories ?? [])
-    .map((c) => `- [${c.name}](${localizedUrl(c.slug)})${c.description ? `: ${c.description}` : ""}`)
+    .map((c) => `- [${c.name}](${localizedUrl(c.slug)}): ${c.description || `Shop ${c.name} from ${SITE.name}`}`)
     .join("\n");
 
   const guideLinks = (posts ?? [])
@@ -43,6 +43,11 @@ ${shopLinks}
 ## Services
 - [Book a Consultation](${localizedUrl("consultation")}): Vedic astrology consultations with verified astrologers, by category (career, love, finance, health, and more)
 - [Book a Purohit](${localizedUrl("purohit-booking")}): Book a priest for pujas and rituals, with pricing and material options
+
+## Free Vedic Tools
+- [Daily Horoscope](${localizedUrl("horoscope")}): Free daily horoscope for all 12 zodiac signs, updated every day (IST)
+- [Free Kundli](${localizedUrl("free-kundli")}): Generate a free Vedic birth chart (Kundli) from date, time and place of birth
+- [Gemstone Recommendation](${localizedUrl("gemstone-recommendation")}): Vedic gemstone suggestions by zodiac sign, with the ruling planet and how each stone is traditionally worn
 
 ${guideLinks ? `## Guides\n- [Blog](${localizedUrl("blog")}): All articles\n${guideLinks}\n\n` : ""}## Company
 - [About Us](${localizedUrl("about")})

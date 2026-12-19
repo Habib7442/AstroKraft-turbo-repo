@@ -132,6 +132,8 @@ const nextConfig = {
     ];
   },
   reactStrictMode: true,
+  // Don't advertise the framework in an X-Powered-By header.
+  poweredByHeader: false,
   transpilePackages: [
     "@astrokraft/theme",
     "@astrokraft/validators",

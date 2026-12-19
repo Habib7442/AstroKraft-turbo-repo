@@ -132,6 +132,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             products={products}
             locale={locale}
             bgClassName="bg-background"
+            prioritizeImages
             exploreHref={`/${locale}/${category.slug}`}
             exploreLabel={`Explore All ${category.name} →`}
           />

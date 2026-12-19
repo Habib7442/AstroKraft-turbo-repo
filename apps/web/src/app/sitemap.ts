@@ -22,16 +22,31 @@ const STATIC_PATHS: { path: string; changeFrequency: MetadataRoute.Sitemap[numbe
   { path: "/refund-policy", changeFrequency: "yearly", priority: 0.3 }
 ];
 
+/** Start of today in India (IST, UTC+5:30) - when daily horoscope content turns over. */
+function istDayStart(): Date {
+  const IST_OFFSET_MS = 330 * 60 * 1000;
+  const istNow = new Date(Date.now() + IST_OFFSET_MS);
+  return new Date(Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate()) - IST_OFFSET_MS);
+}
+
+function latest(dates: (string | null | undefined)[]): Date | undefined {
+  const times = dates.filter((d): d is string => !!d).map((d) => new Date(d).getTime()).filter((t) => !Number.isNaN(t));
+  return times.length ? new Date(Math.max(...times)) : undefined;
+}
+
+// lastModified is omitted (not faked with the build time) when we don't know
+// when a page's content really changed: search engines learn to ignore a
+// sitemap whose lastmod is always "now".
 function entriesForPath(
   path: string,
-  lastModified: Date,
+  lastModified: Date | undefined,
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"],
   priority: number
 ): MetadataRoute.Sitemap {
   const alternates = { languages: hreflangAlternates(path) };
   return INDEXABLE_LOCALES.map((locale) => ({
     url: localizedUrl(path, locale),
-    lastModified,
+    ...(lastModified ? { lastModified } : {}),
     changeFrequency,
     priority,
     alternates
@@ -42,33 +57,41 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = getSupabaseClient();
 
   const [{ data: categories }, { data: products }, { data: posts }] = await Promise.all([
-    supabase.from("categories").select("slug, created_at").eq("is_active", true),
-    supabase.from("products").select("slug, updated_at").eq("is_active", true),
+    supabase.from("categories").select("id, slug").eq("is_active", true),
+    supabase.from("products").select("slug, updated_at, category_id").eq("is_active", true),
     supabase.from("blog_posts").select("slug, updated_at").eq("status", "published")
   ]);
 
   const entries: MetadataRoute.Sitemap = [];
 
+  const today = istDayStart();
+  const newestPost = latest((posts ?? []).map((p) => p.updated_at));
+  const staticLastModified: Record<string, Date | undefined> = {
+    // The homepage is built from the catalog and latest posts.
+    "/": latest([...(products ?? []).map((p) => p.updated_at), ...(posts ?? []).map((p) => p.updated_at)]),
+    "/horoscope": today,
+    "/blog": newestPost
+  };
+
   for (const { path, changeFrequency, priority } of STATIC_PATHS) {
-    entries.push(...entriesForPath(path, new Date(), changeFrequency, priority));
+    entries.push(...entriesForPath(path, staticLastModified[path], changeFrequency, priority));
   }
 
   for (const sign of SIGNS) {
-    entries.push(...entriesForPath(`/horoscope/${sign.id}`, new Date(), "daily", 0.7));
-    entries.push(...entriesForPath(`/gemstone-recommendation/${sign.id}`, new Date(), "monthly", 0.7));
+    entries.push(...entriesForPath(`/horoscope/${sign.id}`, today, "daily", 0.7));
+    entries.push(...entriesForPath(`/gemstone-recommendation/${sign.id}`, undefined, "monthly", 0.7));
   }
 
   for (const category of categories ?? []) {
-    entries.push(
-      ...entriesForPath(`/${category.slug}`, category.created_at ? new Date(category.created_at) : new Date(), "weekly", 0.8)
-    );
+    const newestProduct = latest((products ?? []).filter((p) => p.category_id === category.id).map((p) => p.updated_at));
+    entries.push(...entriesForPath(`/${category.slug}`, newestProduct, "weekly", 0.8));
   }
 
   for (const product of products ?? []) {
     entries.push(
       ...entriesForPath(
         `/products/${product.slug}`,
-        product.updated_at ? new Date(product.updated_at) : new Date(),
+        product.updated_at ? new Date(product.updated_at) : undefined,
         "weekly",
         0.7
       )

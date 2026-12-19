@@ -27,7 +27,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/ingest/", "/*/cart", "/*/orders", "/*/search", "/*/consultation?category=*"]
       }
     ],
-    sitemap: `${SITE.url}/sitemap.xml`,
-    host: SITE.url
+    // No `host:` line - it was a Yandex-only directive that Google and Bing ignore.
+    sitemap: `${SITE.url}/sitemap.xml`
   };
 }

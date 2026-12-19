@@ -50,6 +50,20 @@ export const SITE = {
   business: {
     udyamNumber: "UDYAM-AS-05-0058234",
     shopEstablishmentNumber: "SHE/2026/XG17769679846279K"
+  },
+  /**
+   * Official profiles (Google Business Profile, Instagram, Facebook, YouTube,
+   * LinkedIn, Justdial...). Emitted as `sameAs` on the Organization and
+   * LocalBusiness schema so AI engines can tie the site to the same entity
+   * elsewhere. Add each URL here once the profile is live; an empty list
+   * emits no `sameAs` at all.
+   */
+  sameAs: [] as readonly string[],
+  /** Policy facts mirrored into Offer schema - keep in step with /shipping-policy and /refund-policy. */
+  policies: {
+    handlingDays: { min: 1, max: 2 },
+    transitDays: { min: 3, max: 8 },
+    returnDays: 3
   }
 } as const;
 
@@ -151,12 +165,15 @@ export function constructMetadata(input: BuildMetaInput = {}): Metadata {
   // competing with it as a duplicate.
   const canonical = localizedUrl(path, INDEXABLE_LOCALES.includes(locale) ? locale : DEFAULT_LOCALE);
   const ogImage = absoluteUrl(image);
-  const fullTitle = title ? `${title} • ${SITE.name}` : SITE.title;
+  // Admin-entered titles (e.g. a blog post's seo_title) sometimes already end
+  // in "| AstroKraft"; strip it so the suffix below isn't doubled.
+  const bareTitle = title?.replace(/\s*[|•–—-]\s*astrokraft\s*$/i, "").trim();
+  const fullTitle = bareTitle ? `${bareTitle} • ${SITE.name}` : SITE.title;
   const mergedKeywords = Array.from(new Set([...SITE.keywordsPrimary, ...keywords]));
 
   const titleField: Metadata["title"] = root
     ? { default: SITE.title, template: `%s • ${SITE.name}` }
-    : title
+    : bareTitle
       ? { absolute: fullTitle }
       : undefined;
 
@@ -242,17 +259,83 @@ export function toJsonLdString(value: unknown): string {
 const ORG_ID = `${SITE.url}/#organization`;
 const WEBSITE_ID = `${SITE.url}/#website`;
 
+const LOCAL_BUSINESS_ID = `${SITE.url}/#localbusiness`;
+
+function postalAddress() {
+  return {
+    "@type": "PostalAddress",
+    streetAddress: SITE.contact.address.street,
+    addressLocality: SITE.contact.address.locality,
+    addressRegion: "Assam",
+    addressCountry: SITE.contact.address.country
+  };
+}
+
+function sameAsField() {
+  return SITE.sameAs.length ? { sameAs: [...SITE.sameAs] } : {};
+}
+
 export function organizationSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["Organization", "OnlineStore"],
     "@id": ORG_ID,
     name: SITE.name,
     legalName: SITE.legalName,
     url: SITE.url,
     logo: `${SITE.url}/logo.png`,
     description: SITE.description,
-    areaServed: "IN"
+    email: SITE.contact.email,
+    telephone: SITE.contact.phone,
+    address: postalAddress(),
+    areaServed: { "@type": "Country", name: "India" },
+    identifier: {
+      "@type": "PropertyValue",
+      propertyID: "Udyam Registration Number",
+      value: SITE.business.udyamNumber
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: SITE.contact.phone,
+      email: SITE.contact.email,
+      areaServed: "IN",
+      availableLanguage: ["en", "bn", "hi"]
+    },
+    ...sameAsField()
+  };
+}
+
+/**
+ * The physical Silchar business behind the store - lets local and AI search
+ * answer "astrologer / Vastu consultant / gemstone shop in Silchar" with this
+ * entity. Geo and opening hours are deliberately omitted until confirmed;
+ * add them here rather than guessing.
+ */
+export function localBusinessSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": ["Store", "ProfessionalService"],
+    "@id": LOCAL_BUSINESS_ID,
+    name: SITE.name,
+    url: localizedUrl("/"),
+    image: absoluteUrl(SITE.ogImage),
+    logo: `${SITE.url}/logo.png`,
+    description: SITE.description,
+    telephone: SITE.contact.phone,
+    email: SITE.contact.email,
+    priceRange: "₹₹",
+    currenciesAccepted: "INR",
+    paymentAccepted: "UPI, Credit Card, Debit Card, Net Banking, EMI",
+    address: postalAddress(),
+    areaServed: [
+      { "@type": "City", name: "Silchar" },
+      { "@type": "AdministrativeArea", name: "Barak Valley, Assam" },
+      { "@type": "Country", name: "India" }
+    ],
+    knowsAbout: ["Vedic astrology", "Vastu Shastra", "Gemstones", "Rudraksha", "Puja and purohit services"],
+    parentOrganization: { "@id": ORG_ID },
+    ...sameAsField()
   };
 }
 
@@ -277,30 +360,117 @@ export interface ProductSchemaInput {
   path: string;
   image?: string;
   priceINR: number;
+  /** Highest variant price - emitted as an AggregateOffer when it differs from priceINR. */
+  highPriceINR?: number;
+  offerCount?: number;
   availability?: "InStock" | "OutOfStock" | "PreOrder";
   sku?: string;
+  category?: string;
+  /** Spec rows such as Origin or Weight, emitted as PropertyValue entries. */
+  properties?: { name: string; value: string }[];
   ratingValue?: number;
   reviewCount?: number;
 }
+
+/** Shipping + returns for physical goods, from SITE.policies (Google merchant-listing fields). */
+function physicalOfferExtras() {
+  const { handlingDays, transitDays, returnDays } = SITE.policies;
+  return {
+    shippingDetails: {
+      "@type": "OfferShippingDetails",
+      // No shipping fee is charged at checkout today; update if that changes.
+      shippingRate: { "@type": "MonetaryAmount", value: "0", currency: "INR" },
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+      deliveryTime: {
+        "@type": "ShippingDeliveryTime",
+        handlingTime: { "@type": "QuantitativeValue", minValue: handlingDays.min, maxValue: handlingDays.max, unitCode: "DAY" },
+        transitTime: { "@type": "QuantitativeValue", minValue: transitDays.min, maxValue: transitDays.max, unitCode: "DAY" }
+      }
+    },
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "IN",
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: returnDays,
+      returnMethod: "https://schema.org/ReturnByMail",
+      merchantReturnLink: localizedUrl("/refund-policy")
+    }
+  };
+}
+
 export function productSchema(p: ProductSchemaInput) {
+  const availability = `https://schema.org/${p.availability ?? "InStock"}`;
+  const ranged = p.highPriceINR !== undefined && p.highPriceINR > p.priceINR;
+  const offers = ranged
+    ? {
+        "@type": "AggregateOffer",
+        url: localizedUrl(p.path),
+        priceCurrency: "INR",
+        lowPrice: p.priceINR.toFixed(2),
+        highPrice: p.highPriceINR!.toFixed(2),
+        ...(p.offerCount ? { offerCount: p.offerCount } : {}),
+        availability,
+        seller: { "@id": ORG_ID },
+        ...physicalOfferExtras()
+      }
+    : {
+        "@type": "Offer",
+        url: localizedUrl(p.path),
+        priceCurrency: "INR",
+        price: p.priceINR.toFixed(2),
+        availability,
+        itemCondition: "https://schema.org/NewCondition",
+        seller: { "@id": ORG_ID },
+        ...physicalOfferExtras()
+      };
+
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: p.name,
     description: p.description,
     image: [absoluteUrl(p.image)],
-    sku: p.sku,
+    ...(p.sku ? { sku: p.sku } : {}),
+    ...(p.category ? { category: p.category } : {}),
     brand: { "@type": "Brand", name: SITE.name },
-    offers: {
-      "@type": "Offer",
-      url: localizedUrl(p.path),
-      priceCurrency: "INR",
-      price: p.priceINR.toFixed(2),
-      availability: `https://schema.org/${p.availability ?? "InStock"}`,
-      seller: { "@id": ORG_ID }
-    },
+    ...(p.properties?.length
+      ? { additionalProperty: p.properties.map((prop) => ({ "@type": "PropertyValue", name: prop.name, value: prop.value })) }
+      : {}),
+    offers,
     ...(p.ratingValue && p.reviewCount
       ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.ratingValue, reviewCount: p.reviewCount } }
+      : {})
+  };
+}
+
+/** Service schema - consultations sold through the catalog or the booking pages. */
+export interface ServiceSchemaInput {
+  name: string;
+  description: string;
+  path: string;
+  serviceType: string;
+  image?: string;
+  priceINR?: number;
+  highPriceINR?: number;
+}
+export function serviceSchema(s: ServiceSchemaInput) {
+  const ranged = s.priceINR !== undefined && s.highPriceINR !== undefined && s.highPriceINR > s.priceINR;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: s.name,
+    description: s.description,
+    serviceType: s.serviceType,
+    url: localizedUrl(s.path),
+    ...(s.image ? { image: absoluteUrl(s.image) } : {}),
+    provider: { "@id": LOCAL_BUSINESS_ID },
+    areaServed: { "@type": "Country", name: "India" },
+    ...(s.priceINR !== undefined
+      ? {
+          offers: ranged
+            ? { "@type": "AggregateOffer", priceCurrency: "INR", lowPrice: s.priceINR.toFixed(2), highPrice: s.highPriceINR!.toFixed(2), url: localizedUrl(s.path) }
+            : { "@type": "Offer", priceCurrency: "INR", price: s.priceINR.toFixed(2), url: localizedUrl(s.path) }
+        }
       : {})
   };
 }
@@ -380,8 +550,10 @@ export function blogPostingSchema(p: BlogPostingSchemaInput) {
     image: { "@type": "ImageObject", url: absoluteUrl(p.image), caption: p.imageAlt },
     datePublished: p.datePublished,
     dateModified: p.dateModified,
+    // Case-insensitive: posts stored with author "Astrokraft" are the brand,
+    // not a person - emitting them as a Person invents a fake author.
     author:
-      p.authorName === SITE.name
+      p.authorName.trim().toLowerCase() === SITE.name.toLowerCase()
         ? { "@id": ORG_ID }
         : { "@type": "Person", name: p.authorName, worksFor: { "@id": ORG_ID } },
     publisher: { "@id": ORG_ID },
@@ -417,5 +589,5 @@ export function blogSchema(posts: { title: string; path: string; datePublished: 
 
 /** Convenience: combine the global graph for the root layout. */
 export function globalJsonLd() {
-  return [organizationSchema(), websiteSchema()];
+  return [organizationSchema(), localBusinessSchema(), websiteSchema()];
 }
