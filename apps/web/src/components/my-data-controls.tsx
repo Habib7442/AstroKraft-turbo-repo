@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useClerk } from "@clerk/nextjs";
+import { useSiteAuth } from "@/components/auth-bridge";
 
 export function MyDataControls({ locale }: { locale: string }) {
-  const { signOut } = useClerk();
+  const { signOut } = useSiteAuth();
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);

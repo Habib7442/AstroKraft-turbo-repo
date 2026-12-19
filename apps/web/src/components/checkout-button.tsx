@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useAuth, useClerk } from "@clerk/nextjs";
+import { useSiteAuth } from "@/components/auth-bridge";
 import { useCartStore } from "@astrokraft/core";
 import { logAnalyticsEvent } from "@astrokraft/analytics";
 import { loadRazorpayScript } from "@/lib/load-razorpay-script";
@@ -18,8 +18,7 @@ export function CheckoutButton({ shippingAddress, termsAccepted }: CheckoutButto
   const storeItems = useCartStore((state) => state.items);
   const items = mounted ? storeItems : [];
   const clearCart = useCartStore((state) => state.clearCart);
-  const { isSignedIn } = useAuth();
-  const { openSignIn } = useClerk();
+  const { isSignedIn, openSignIn } = useSiteAuth();
   const [loading, setLoading] = useState(false);
   // Razorpay closes its own modal (firing ondismiss, which resets `loading`)
   // the instant payment succeeds - well before our own server has finished
@@ -37,7 +36,7 @@ export function CheckoutButton({ shippingAddress, termsAccepted }: CheckoutButto
     if (items.length === 0) return;
 
     if (!isSignedIn) {
-      openSignIn({});
+      openSignIn();
       return;
     }
 

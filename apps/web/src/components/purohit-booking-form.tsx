@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useSiteAuth } from "@/components/auth-bridge";
 import { PurohitConsentCheckbox } from "@/components/terms-checkbox";
 
 const RITUAL_TYPES = [
@@ -36,7 +36,7 @@ function todayISODate() {
 }
 
 export function PurohitBookingForm({ locale }: { locale: string }) {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn } = useSiteAuth();
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useAuth, useClerk } from "@clerk/nextjs";
+import { useSiteAuth } from "@/components/auth-bridge";
 
 export interface ReviewRow {
   id: string;
@@ -33,8 +33,7 @@ function Stars({ rating, size = "text-sm" }: { rating: number; size?: string }) 
 }
 
 export function ProductReviews({ productId, reviews, averageRating, reviewCount }: ProductReviewsProps) {
-  const { isSignedIn } = useAuth();
-  const { openSignIn } = useClerk();
+  const { isSignedIn, openSignIn } = useSiteAuth();
 
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
@@ -47,7 +46,7 @@ export function ProductReviews({ productId, reviews, averageRating, reviewCount 
 
   const handleSubmit = async () => {
     if (!isSignedIn) {
-      openSignIn({});
+      openSignIn();
       return;
     }
     if (!canSubmit) return;

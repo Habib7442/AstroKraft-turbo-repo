@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { useAuth, useClerk } from "@clerk/nextjs";
+import { useSiteAuth } from "@/components/auth-bridge";
 import type { ConsultationCategory } from "@astrokraft/db";
 import { logAnalyticsEvent } from "@astrokraft/analytics";
 import { loadRazorpayScript } from "@/lib/load-razorpay-script";
@@ -27,8 +27,7 @@ function formatPrice(price: number) {
 // astrologer" step here anymore: picking a category goes straight to the
 // booking form.
 export function ConsultationBookingFlow({ categories, initialCategoryId, locale }: ConsultationBookingFlowProps) {
-  const { isLoaded, isSignedIn } = useAuth();
-  const { openSignIn } = useClerk();
+  const { isLoaded, isSignedIn, openSignIn } = useSiteAuth();
 
   const mergedCategories = mergeConsultationCategories(categories);
   const initialCategory = initialCategoryId
@@ -64,7 +63,7 @@ export function ConsultationBookingFlow({ categories, initialCategoryId, locale 
   // this render doesn't get a spurious sign-in prompt flashed at them.
   useEffect(() => {
     if (categoryId && isLoaded && !isSignedIn) {
-      openSignIn({});
+      openSignIn();
     }
   }, [categoryId, isLoaded, isSignedIn, openSignIn]);
 
@@ -79,7 +78,7 @@ export function ConsultationBookingFlow({ categories, initialCategoryId, locale 
     if (!canBook || !categoryId) return;
 
     if (!isSignedIn) {
-      openSignIn({});
+      openSignIn();
       return;
     }
 
@@ -231,7 +230,7 @@ export function ConsultationBookingFlow({ categories, initialCategoryId, locale 
           <p className="mt-1 text-xs text-ink-body">We&rsquo;ll bring you right back here once you&rsquo;re signed in.</p>
           <button
             type="button"
-            onClick={() => openSignIn({})}
+            onClick={() => openSignIn()}
             className="mt-4 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-primary/90"
           >
             Sign In

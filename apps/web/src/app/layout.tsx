@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ClerkProvider } from "@clerk/nextjs";
+import { SiteAuthProvider } from "@/components/auth-bridge";
 import { CartHydrator } from "@/components/cart-hydrator";
 import { PostHogInit } from "@/components/posthog-init";
 import { constructMetadata, globalJsonLd, toJsonLdString, viewport } from "@/lib/seo";
@@ -20,11 +20,11 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: toJsonLdString(globalJsonLd()) }}
         />
-        <ClerkProvider>
+        <SiteAuthProvider>
           <CartHydrator />
           <PostHogInit />
           {children}
-        </ClerkProvider>
+        </SiteAuthProvider>
       </body>
     </html>
   );

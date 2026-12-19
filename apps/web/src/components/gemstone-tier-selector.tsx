@@ -53,7 +53,10 @@ export function GemstoneTierSelector({ product, tiers, categoryName }: GemstoneT
               {tier.original_price && tier.original_price > tier.price ? (
                 <span className="block text-[8px] text-ink-muted line-through">{formatPrice(tier.original_price)}</span>
               ) : null}
-              <span className="block text-[10.5px] font-bold text-gold">{formatPrice(tier.price)}</span>
+              {/* Gold on the selected (violet-tinted) chip is just under WCAG AA 4.5:1 - use the primary violet there. */}
+              <span className={`block text-[10.5px] font-bold ${isSelected ? "text-primary" : "text-gold"}`}>
+                {formatPrice(tier.price)}
+              </span>
             </button>
           );
         })}

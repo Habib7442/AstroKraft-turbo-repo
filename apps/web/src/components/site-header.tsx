@@ -57,7 +57,7 @@ export function SiteHeader({ categories, locale }: SiteHeaderProps) {
               <Receipt className="h-[22px] w-[22px]" strokeWidth={2} />
             </Link>
             <CartLink locale={locale} />
-            <AuthHeaderControls locale={locale} />
+            <AuthHeaderControls />
           </div>
         </div>
       </div>
