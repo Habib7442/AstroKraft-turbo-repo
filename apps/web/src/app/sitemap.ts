@@ -9,6 +9,7 @@ export const revalidate = 3600;
 const STATIC_PATHS: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
   { path: "/consultation", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/astrologer-in-silchar", changeFrequency: "monthly", priority: 0.9 },
   { path: "/horoscope", changeFrequency: "daily", priority: 0.8 },
   { path: "/free-kundli", changeFrequency: "monthly", priority: 0.8 },
   { path: "/gemstone-recommendation", changeFrequency: "monthly", priority: 0.8 },

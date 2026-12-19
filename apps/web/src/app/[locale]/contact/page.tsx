@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isValidLocale } from "@/lib/locales";
-import { constructMetadata } from "@/lib/seo";
+import { SITE, constructMetadata } from "@/lib/seo";
 import { PolicyPage } from "@/components/policy-page";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   return constructMetadata({
     title: "Contact Us",
-    description: "Get in touch with AstroKraft — Rangirkhari, Silchar, Assam.",
+    description: `Visit or contact AstroKraft at ${SITE.contact.address.short}. Phone ${SITE.contact.phoneDisplay}. Open ${SITE.hours.display}.`,
     path: "/contact",
     locale: isValidLocale(locale) ? locale : "en"
   });
@@ -27,7 +27,24 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           <span aria-hidden className="text-lg text-gold">📍</span>
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">Address</p>
-            <p className="mt-0.5 text-foreground">Rangirkhari, Silchar, Assam, India</p>
+            <p className="mt-0.5 text-foreground">{SITE.contact.address.short}, India</p>
+            <a
+              href={SITE.contact.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-0.5 inline-block text-xs font-semibold text-primary underline underline-offset-2"
+            >
+              Get directions
+            </a>
+          </div>
+        </div>
+        <div className="flex items-start gap-3">
+          <span aria-hidden className="text-lg text-gold">📞</span>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">Phone / WhatsApp</p>
+            <a href={`tel:${SITE.contact.phone}`} className="mt-0.5 block text-primary underline underline-offset-2">
+              {SITE.contact.phoneDisplay}
+            </a>
           </div>
         </div>
         <div className="flex items-start gap-3">
@@ -43,7 +60,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           <span aria-hidden className="text-lg text-gold">🕒</span>
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">Hours</p>
-            <p className="mt-0.5 text-foreground">Monday – Saturday, 10:00 AM – 7:00 PM IST</p>
+            <p className="mt-0.5 text-foreground">{SITE.hours.display}</p>
           </div>
         </div>
       </div>

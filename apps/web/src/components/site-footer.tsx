@@ -16,6 +16,7 @@ export function SiteFooter({ categories, locale }: SiteFooterProps) {
     { label: "About Us", href: `/${locale}/about` },
     { label: "Contact Us", href: `/${locale}/contact` },
     { label: "Book a Consultation", href: `/${locale}/consultation` },
+    { label: "Astrologer in Silchar", href: `/${locale}/astrologer-in-silchar` },
     { label: "Book a Purohit", href: `/${locale}/purohit-booking` },
     { label: "Daily Horoscope", href: `/${locale}/horoscope` },
     { label: "Free Kundli", href: `/${locale}/free-kundli` },
@@ -51,7 +52,7 @@ export function SiteFooter({ categories, locale }: SiteFooterProps) {
             <address className="mt-5 flex flex-col gap-2 text-sm not-italic text-white/60">
               <span className="flex items-start gap-2">
                 <span aria-hidden className="mt-0.5 text-gold">📍</span>
-                Rangirkhari, Silchar, Assam, India
+                {SITE.contact.address.short}
               </span>
               {/* Plain-text phone so name, address and phone match the Google Business Profile. */}
               <a href={`tel:${SITE.contact.phone}`} className="flex items-center gap-2 transition-colors hover:text-gold">

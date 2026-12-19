@@ -32,9 +32,24 @@ export const SITE = {
       street: "Rangirkhari",
       locality: "Silchar",
       region: "Cachar, Barak Valley, Assam",
+      postalCode: "788005",
       country: "IN",
-      display: "Rangirkhari, Silchar, Cachar, Barak Valley, Assam"
-    }
+      display: "Rangirkhari, Silchar, Cachar, Barak Valley, Assam 788005",
+      /** Short form for footers and cards. */
+      short: "Rangirkhari, Silchar, Assam 788005"
+    },
+    /** Google Business Profile on Maps (place CID - stable, unlike the share short link). */
+    mapsUrl: "https://www.google.com/maps?cid=7781381489248803183",
+    /** Store location, from the Business Profile pin. */
+    geo: { latitude: 24.811681, longitude: 92.795434 },
+    whatsappUrl: "https://wa.me/916001730761"
+  },
+  /** Store opening hours (IST) - shown on /contact, the footer and the Silchar page, and in LocalBusiness schema. */
+  hours: {
+    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    opens: "10:00",
+    closes: "20:00",
+    display: "Monday – Saturday, 10:00 AM – 8:00 PM IST (closed Sunday)"
   },
   business: {
     udyamNumber: "UDYAM-AS-05-0058234",
@@ -47,7 +62,7 @@ export const SITE = {
    * elsewhere. Add each URL here once the profile is live; an empty list
    * emits no `sameAs` at all.
    */
-  sameAs: [] as readonly string[],
+  sameAs: ["https://www.google.com/maps?cid=7781381489248803183"] as readonly string[],
   /** Policy facts mirrored into Offer schema - keep in step with /shipping-policy and /refund-policy. */
   policies: {
     handlingDays: { min: 1, max: 2 },
@@ -258,6 +273,7 @@ function postalAddress() {
     streetAddress: SITE.contact.address.street,
     addressLocality: SITE.contact.address.locality,
     addressRegion: "Assam",
+    postalCode: SITE.contact.address.postalCode,
     addressCountry: SITE.contact.address.country
   };
 }
@@ -300,10 +316,11 @@ export function organizationSchema() {
 /**
  * The physical Silchar business behind the store - lets local and AI search
  * answer "astrologer / Vastu consultant / gemstone shop in Silchar" with this
- * entity. Geo and opening hours are deliberately omitted until confirmed;
- * add them here rather than guessing.
+ * entity. Geo coordinates are deliberately omitted until confirmed; add
+ * them here rather than guessing.
  */
 export function localBusinessSchema() {
+  const { days, opens, closes } = SITE.hours;
   return {
     "@context": "https://schema.org",
     "@type": ["Store", "ProfessionalService"],
@@ -319,8 +336,13 @@ export function localBusinessSchema() {
     currenciesAccepted: "INR",
     paymentAccepted: "UPI, Credit Card, Debit Card, Net Banking, EMI",
     address: postalAddress(),
+    hasMap: SITE.contact.mapsUrl,
+    geo: { "@type": "GeoCoordinates", ...SITE.contact.geo },
+    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: [...days], opens, closes }],
     areaServed: [
       { "@type": "City", name: "Silchar" },
+      { "@type": "City", name: "Karimganj" },
+      { "@type": "City", name: "Hailakandi" },
       { "@type": "AdministrativeArea", name: "Barak Valley, Assam" },
       { "@type": "Country", name: "India" }
     ],

@@ -52,11 +52,17 @@ export async function GET() {
 
 ${SITE.name} sells lab-certified gemstones, Rudraksha, and crystal bracelets, and offers Vastu consultations, Vedic astrology consultations, and purohit (priest) booking for pujas and rituals. Based in ${SITE.contact.address.locality}, ${SITE.contact.address.region}, ${SITE.contact.address.country}, serving customers across India.
 
+- Address: ${SITE.contact.address.short}, India
+- Store hours: ${SITE.hours.display}
+- Phone / WhatsApp: ${SITE.contact.phoneDisplay}
+- Consultations: online by video call, bookable from anywhere in India
+
 ## Shop
 ${shopLinks}
 
 ## Services
 - [Book a Consultation](${localizedUrl("consultation")}): Vedic astrology, Vastu and business consultations, online by video call
+- [Astrologer in Silchar](${localizedUrl("astrologer-in-silchar")}): Visit the Rangirkhari store or consult online; astrologers, fees, hours and directions
 - [Book a Purohit](${localizedUrl("purohit-booking")}): Book a priest for pujas and rituals, with pricing and material options
 
 ## Free Vedic Tools
