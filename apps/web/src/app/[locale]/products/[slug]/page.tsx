@@ -170,8 +170,6 @@ export default async function ProductDetailPage({
         path: productPath,
         image: typedProduct.images?.[0],
         priceINR: lowPrice,
-        highPriceINR: highPrice,
-        offerCount: prices.length,
         availability: inStock ? "InStock" : "OutOfStock",
         // A single variant has one SKU that identifies the product; with tiers it's per-offer.
         sku: typedProduct.product_variants.length === 1 ? typedProduct.product_variants[0].sku : undefined,

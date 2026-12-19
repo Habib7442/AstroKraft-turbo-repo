@@ -359,10 +359,8 @@ export interface ProductSchemaInput {
   description: string;
   path: string;
   image?: string;
+  /** Lowest variant price. */
   priceINR: number;
-  /** Highest variant price - emitted as an AggregateOffer when it differs from priceINR. */
-  highPriceINR?: number;
-  offerCount?: number;
   availability?: "InStock" | "OutOfStock" | "PreOrder";
   sku?: string;
   category?: string;
@@ -400,29 +398,19 @@ function physicalOfferExtras() {
 
 export function productSchema(p: ProductSchemaInput) {
   const availability = `https://schema.org/${p.availability ?? "InStock"}`;
-  const ranged = p.highPriceINR !== undefined && p.highPriceINR > p.priceINR;
-  const offers = ranged
-    ? {
-        "@type": "AggregateOffer",
-        url: localizedUrl(p.path),
-        priceCurrency: "INR",
-        lowPrice: p.priceINR.toFixed(2),
-        highPrice: p.highPriceINR!.toFixed(2),
-        ...(p.offerCount ? { offerCount: p.offerCount } : {}),
-        availability,
-        seller: { "@id": ORG_ID },
-        ...physicalOfferExtras()
-      }
-    : {
-        "@type": "Offer",
-        url: localizedUrl(p.path),
-        priceCurrency: "INR",
-        price: p.priceINR.toFixed(2),
-        availability,
-        itemCondition: "https://schema.org/NewCondition",
-        seller: { "@id": ORG_ID },
-        ...physicalOfferExtras()
-      };
+  // A single Offer even when tiers differ in price: Google's merchant listings
+  // reject AggregateOffer (meant for multi-seller listings). Per-tier Offers
+  // need each variant marked up as its own Product first.
+  const offers = {
+    "@type": "Offer",
+    url: localizedUrl(p.path),
+    priceCurrency: "INR",
+    price: p.priceINR.toFixed(2),
+    availability: `https://schema.org/${p.availability ?? "InStock"}`,
+    itemCondition: "https://schema.org/NewCondition",
+    seller: { "@id": ORG_ID },
+    ...physicalOfferExtras()
+  };
 
   return {
     "@context": "https://schema.org",
