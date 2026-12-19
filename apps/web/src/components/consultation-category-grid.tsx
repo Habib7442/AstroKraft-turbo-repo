@@ -13,7 +13,6 @@ import {
 interface ConsultationCategoryGridProps {
   categories: ConsultationCategory[];
   locale: string;
-  onSelectCategory?: (categoryId: string) => void;
   showTrustStrip?: boolean;
 }
 
@@ -57,7 +56,6 @@ function ConsultationCardBody({ item }: { item: EnrichedConsultationCategory }) 
 export function ConsultationCategoryGrid({
   categories,
   locale,
-  onSelectCategory,
   showTrustStrip = true
 }: ConsultationCategoryGridProps) {
   const enriched = mergeConsultationCategories(categories);
@@ -93,26 +91,14 @@ export function ConsultationCategoryGrid({
             </div>
 
             <div className={`grid gap-4 ${gridCols}`}>
-              {groupItems.map((item) =>
-                onSelectCategory ? (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onSelectCategory(item.id)}
-                    className={cardClassName}
-                  >
-                    <ConsultationCardBody item={item} />
-                  </button>
-                ) : (
-                  <Link
-                    key={item.id}
-                    href={`/${locale}/consultation?category=${item.id}`}
-                    className={cardClassName}
-                  >
-                    <ConsultationCardBody item={item} />
-                  </Link>
-                )
-              )}
+              {/* Every card opens the consultation's public detail page; the
+                  booking flow (and its sign-in gate) starts from that page's
+                  Book Now button, so details are readable without an account. */}
+              {groupItems.map((item) => (
+                <Link key={item.id} href={`/${locale}/consultation/${item.slug}`} className={cardClassName}>
+                  <ConsultationCardBody item={item} />
+                </Link>
+              ))}
             </div>
           </div>
         );

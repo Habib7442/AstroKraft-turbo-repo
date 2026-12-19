@@ -212,7 +212,7 @@ export function ConsultationBookingFlow({ categories, initialCategoryId, locale 
           <p className="mb-6 text-xs text-ink-body sm:text-sm">
             We&rsquo;ll match you with the verified Vedic astrologer or Vastu specialist best suited to your question.
           </p>
-          <ConsultationCategoryGrid categories={categories} locale={locale} onSelectCategory={setCategoryId} />
+          <ConsultationCategoryGrid categories={categories} locale={locale} />
         </div>
       ) : null}
 

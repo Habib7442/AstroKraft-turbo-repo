@@ -51,10 +51,12 @@ function entriesForPath(
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = getSupabaseClient();
 
-  const [{ data: categories }, { data: products }, { data: posts }] = await Promise.all([
+  const [{ data: categories }, { data: products }, { data: posts }, { data: consultations }] = await Promise.all([
     supabase.from("categories").select("slug").eq("is_active", true),
     supabase.from("products").select("slug, updated_at").eq("is_active", true),
-    supabase.from("blog_posts").select("slug, updated_at").eq("status", "published")
+    supabase.from("blog_posts").select("slug, updated_at").eq("status", "published"),
+    // Same filter as the /consultation/[slug] page: unpriced categories can't be booked and 404.
+    supabase.from("consultation_categories").select("slug").eq("is_active", true).gt("price", 0)
   ]);
 
   const entries: MetadataRoute.Sitemap = [];
@@ -79,6 +81,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const category of categories ?? []) {
     entries.push(...entriesForPath(`/${category.slug}`, undefined, "weekly", 0.8));
+  }
+
+  // Copy lives in code (lib/consultation-details.ts), so there's no reliable
+  // per-page modified date to report.
+  for (const consultation of consultations ?? []) {
+    entries.push(...entriesForPath(`/consultation/${consultation.slug}`, undefined, "monthly", 0.8));
   }
 
   for (const product of products ?? []) {

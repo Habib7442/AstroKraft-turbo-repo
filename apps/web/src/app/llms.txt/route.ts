@@ -1,5 +1,7 @@
 import { getSupabaseClient } from "@/lib/supabase";
 import { SITE, localizedUrl } from "@/lib/seo";
+import { formatConsultationPrice } from "@/lib/consultation-catalog";
+import { CONSULTATION_DETAILS } from "@/lib/consultation-details";
 
 export const revalidate = 3600;
 
@@ -9,7 +11,7 @@ export const revalidate = 3600;
 // maps to that literal path, same trick used for robots.txt/sitemap.xml.
 export async function GET() {
   const supabase = getSupabaseClient();
-  const [{ data: categories }, { data: posts }] = await Promise.all([
+  const [{ data: categories }, { data: posts }, { data: consultations }] = await Promise.all([
     supabase
       .from("categories")
       .select("name, slug, description")
@@ -20,11 +22,24 @@ export async function GET() {
       .select("title, slug, excerpt")
       .eq("status", "published")
       .order("published_at", { ascending: false })
-      .limit(30)
+      .limit(30),
+    supabase
+      .from("consultation_categories")
+      .select("name, slug, description, price")
+      .eq("is_active", true)
+      .gt("price", 0)
+      .order("sort_order", { ascending: true })
   ]);
 
   const shopLinks = (categories ?? [])
     .map((c) => `- [${c.name}](${localizedUrl(c.slug)}): ${c.description || `Shop ${c.name} from ${SITE.name}`}`)
+    .join("\n");
+
+  const consultationLinks = (consultations ?? [])
+    .map((c) => {
+      const summary = CONSULTATION_DETAILS[c.slug]?.intro ?? c.description ?? "";
+      return `- [${c.name}](${localizedUrl(`consultation/${c.slug}`)}): ${formatConsultationPrice(Number(c.price))}${summary ? `. ${summary}` : ""}`;
+    })
     .join("\n");
 
   const guideLinks = (posts ?? [])
@@ -41,7 +56,7 @@ ${SITE.name} sells lab-certified gemstones, Rudraksha, and crystal bracelets, an
 ${shopLinks}
 
 ## Services
-- [Book a Consultation](${localizedUrl("consultation")}): Vedic astrology consultations with verified astrologers, by category (career, love, finance, health, and more)
+- [Book a Consultation](${localizedUrl("consultation")}): Vedic astrology, Vastu and business consultations, online by video call
 - [Book a Purohit](${localizedUrl("purohit-booking")}): Book a priest for pujas and rituals, with pricing and material options
 
 ## Free Vedic Tools
@@ -49,7 +64,7 @@ ${shopLinks}
 - [Free Kundli](${localizedUrl("free-kundli")}): Generate a free Vedic birth chart (Kundli) from date, time and place of birth
 - [Gemstone Recommendation](${localizedUrl("gemstone-recommendation")}): Vedic gemstone suggestions by zodiac sign, with the ruling planet and how each stone is traditionally worn
 
-${guideLinks ? `## Guides\n- [Blog](${localizedUrl("blog")}): All articles\n${guideLinks}\n\n` : ""}## Company
+${consultationLinks ? `## Consultations\n${consultationLinks}\n\n` : ""}${guideLinks ? `## Guides\n- [Blog](${localizedUrl("blog")}): All articles\n${guideLinks}\n\n` : ""}## Company
 - [About Us](${localizedUrl("about")})
 - [Contact Us](${localizedUrl("contact")})
 
