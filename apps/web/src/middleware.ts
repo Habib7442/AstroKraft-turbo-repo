@@ -86,8 +86,24 @@ function canonicalPathRedirect(request: Request): Response | undefined {
   return NextResponse.redirect(url, 308);
 }
 
+/**
+ * The site publishes nothing under /.well-known/, but without this those
+ * paths fell through to the [locale] routes and came back as an HTML page
+ * with status 200 (the soft-404 streaming case above). Crawlers and agents
+ * probe these paths (security.txt, Lighthouse's ARD check for ard.json /
+ * ai-catalog.json), and a 200 HTML body reads as a broken file there rather
+ * than "not provided". If a real .well-known file is ever added, serve it
+ * from public/.well-known/ or a route and exempt it here.
+ */
+function wellKnownNotFound(request: Request): Response | undefined {
+  if (new URL(request.url).pathname.startsWith("/.well-known/")) {
+    return new NextResponse("Not Found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
+  return undefined;
+}
+
 export default clerkMiddleware((_auth, req) => {
-  return canonicalPathRedirect(req);
+  return wellKnownNotFound(req) ?? canonicalPathRedirect(req);
 });
 
 export const config = {
