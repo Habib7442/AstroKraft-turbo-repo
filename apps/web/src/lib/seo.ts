@@ -24,17 +24,6 @@ export const SITE = {
   /** Default share image (1200×630). */
   ogImage: "/og_image.jpg",
   themeColor: "#5B21B6",
-  keywordsPrimary: [
-    "vedic astrology",
-    "certified gemstones",
-    "lab certified gemstones online",
-    "natural gemstone India",
-    "rudraksha online India",
-    "gemstone shop Silchar Assam",
-    "astrologer in Silchar",
-    "astrologer in Assam",
-    "Vastu consultant Silchar"
-  ],
   contact: {
     phone: "+916001730761",
     phoneDisplay: "+91 6001730761",
@@ -169,7 +158,9 @@ export function constructMetadata(input: BuildMetaInput = {}): Metadata {
   // in "| AstroKraft"; strip it so the suffix below isn't doubled.
   const bareTitle = title?.replace(/\s*[|•–—-]\s*astrokraft\s*$/i, "").trim();
   const fullTitle = bareTitle ? `${bareTitle} • ${SITE.name}` : SITE.title;
-  const mergedKeywords = Array.from(new Set([...SITE.keywordsPrimary, ...keywords]));
+  // Only page-specific keywords: the old site-wide list repeated the same
+  // Silchar/gemstone terms on every page, including unrelated tools.
+  const mergedKeywords = Array.from(new Set(keywords));
 
   const titleField: Metadata["title"] = root
     ? { default: SITE.title, template: `%s • ${SITE.name}` }
@@ -181,7 +172,7 @@ export function constructMetadata(input: BuildMetaInput = {}): Metadata {
     metadataBase: new URL(SITE.url),
     ...(titleField ? { title: titleField } : {}),
     description,
-    keywords: mergedKeywords,
+    ...(mergedKeywords.length ? { keywords: mergedKeywords } : {}),
     applicationName: SITE.name,
     authors: [{ name: SITE.name }],
     creator: SITE.name,

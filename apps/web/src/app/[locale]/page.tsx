@@ -27,7 +27,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  return constructMetadata({ path: "/", locale: isValidLocale(locale) ? locale : "en" });
+  // Search Console shows "astrologer in Silchar" searches seeing the homepage
+  // and not clicking - the old title never mentioned Silchar or astrologers.
+  return constructMetadata({
+    title: "Astrologer in Silchar & Lab-Certified Gemstones",
+    description:
+      "Consult experienced Vedic astrologers from Silchar by video call, from ₹499. Lab-certified gemstones, Rudraksha and Vastu products, delivered across India.",
+    path: "/",
+    locale: isValidLocale(locale) ? locale : "en"
+  });
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {

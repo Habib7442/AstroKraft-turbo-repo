@@ -28,7 +28,7 @@ const FAQS = [
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   return constructMetadata({
-    title: "Free Kundli & Birth Chart Generator",
+    title: "Free Kundli Maker: Janam Kundli Online",
     description:
       "Generate your free Janam Kundli online — Vedic birth chart, planet positions, nakshatra and Vimshottari dasha, calculated instantly from your date, time and place of birth.",
     path: "/free-kundli",

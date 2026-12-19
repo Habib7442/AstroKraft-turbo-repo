@@ -73,9 +73,16 @@ export function TestimonialsShowcase({ reviews, locale, bgClassName = "bg-backgr
           className="group overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]"
         >
           <div className="flex w-max animate-marquee gap-4 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] motion-reduce:animate-none sm:gap-6">
-            {[...reviews, ...reviews].map((r, i) => (
-              <TestimonialCard key={`${r.id}-${i}`} review={r} />
+            {reviews.map((r) => (
+              <TestimonialCard key={r.id} review={r} />
             ))}
+            {/* Second copy only makes the marquee loop seamless; hidden from
+                screen readers so each review is announced once. */}
+            <div aria-hidden="true" className="contents">
+              {reviews.map((r) => (
+                <TestimonialCard key={`${r.id}-loop`} review={r} />
+              ))}
+            </div>
           </div>
         </div>
       </div>

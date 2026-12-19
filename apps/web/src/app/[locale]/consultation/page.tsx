@@ -14,9 +14,9 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   return constructMetadata({
-    title: "Book a Consultation",
+    title: "Book an Astrologer Online: Career, Love, Kundli",
     description:
-      "Book a personalized Vedic astrology consultation with our verified astrologers — Career, Love, Finance, Health, Kundli & Education guidance.",
+      "Choose your topic and consult a verified Vedic astrologer or Vastu specialist by video call. Astrology consultations from ₹499, with secure online payment.",
     path: "/consultation",
     locale: isValidLocale(locale) ? locale : "en"
   });

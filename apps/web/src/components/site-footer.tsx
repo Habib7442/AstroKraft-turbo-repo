@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Category } from "@astrokraft/db";
+import { SITE } from "@/lib/seo";
 
 interface SiteFooterProps {
   categories: Category[];
@@ -52,6 +53,11 @@ export function SiteFooter({ categories, locale }: SiteFooterProps) {
                 <span aria-hidden className="mt-0.5 text-gold">📍</span>
                 Rangirkhari, Silchar, Assam, India
               </span>
+              {/* Plain-text phone so name, address and phone match the Google Business Profile. */}
+              <a href={`tel:${SITE.contact.phone}`} className="flex items-center gap-2 transition-colors hover:text-gold">
+                <span aria-hidden className="text-gold">📞</span>
+                {SITE.contact.phoneDisplay}
+              </a>
               <a href="mailto:vastubipra@gmail.com" className="flex items-center gap-2 transition-colors hover:text-gold">
                 <span aria-hidden className="text-gold">✉️</span>
                 vastubipra@gmail.com

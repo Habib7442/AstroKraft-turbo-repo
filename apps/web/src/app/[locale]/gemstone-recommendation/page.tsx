@@ -25,8 +25,8 @@ const FAQS = [
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   return constructMetadata({
-    title: "Gemstone Recommendation — Which Gemstone Should You Wear?",
-    description: "Find out which gemstone suits you — pick your sun sign for an instant answer, or use your birth chart for a personal recommendation.",
+    title: "Gemstone by Date of Birth: Free Finder",
+    description: "Find which gemstone suits you: use your date, time and place of birth for a chart-based recommendation, or pick your sign for an instant answer.",
     path: "/gemstone-recommendation",
     locale: isValidLocale(locale) ? locale : "en",
     keywords: ["which gemstone should i wear", "gemstone by date of birth", "lucky stone for zodiac sign"]
