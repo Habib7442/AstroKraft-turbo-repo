@@ -225,7 +225,7 @@ export default async function ConsultationDetailPage({
               ) : null}
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 {bookButton}
-                <span className="text-xs text-[#B9B0D6]">Online video consultation · Secure payment</span>
+                <span className="text-xs text-[#B9B0D6]">Online consultation · Secure payment</span>
               </div>
             </div>
           </div>
@@ -315,7 +315,7 @@ export default async function ConsultationDetailPage({
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Consultation fee</p>
             <p className="mt-1 font-serif text-3xl font-bold text-gold">{priceLabel ?? "On request"}</p>
             <ul className="mt-3 flex flex-col gap-1.5 text-xs text-ink-body">
-              <li>✓ Online video consultation</li>
+              <li>✓ Online consultation</li>
               <li>✓ Verified astrologer or Vastu specialist</li>
               <li>✓ Flexible scheduling</li>
               <li>✓ Secure payment via Razorpay</li>

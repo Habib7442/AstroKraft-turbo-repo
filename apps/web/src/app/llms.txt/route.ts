@@ -55,13 +55,13 @@ ${SITE.name} sells lab-certified gemstones, Rudraksha, and crystal bracelets, an
 - Address: ${SITE.contact.address.short}, India
 - Store hours: ${SITE.hours.display}
 - Phone / WhatsApp: ${SITE.contact.phoneDisplay}
-- Consultations: online by video call, bookable from anywhere in India
+- Consultations: online, bookable from anywhere in India
 
 ## Shop
 ${shopLinks}
 
 ## Services
-- [Book a Consultation](${localizedUrl("consultation")}): Vedic astrology, Vastu and business consultations, online by video call
+- [Book a Consultation](${localizedUrl("consultation")}): Vedic astrology, Vastu and business consultations, online
 - [Astrologer in Silchar](${localizedUrl("astrologer-in-silchar")}): Visit the Rangirkhari store or consult online; astrologers, fees, hours and directions
 - [Book a Purohit](${localizedUrl("purohit-booking")}): Book a priest for pujas and rituals, with pricing and material options
 

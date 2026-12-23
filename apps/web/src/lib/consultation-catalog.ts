@@ -326,7 +326,7 @@ export const CORPORATE_ADVISORY = {
 export const WHY_CHOOSE_ASTROWORLD_ITEMS = [
   { icon: "📄", label: "Detailed Report (PDF)*" },
   { icon: "📅", label: "Flexible Scheduling" },
-  { icon: "🎥", label: "Video Call / Online Consultation" },
+  { icon: "💻", label: "Online Consultation" },
   { icon: "🔒", label: "Confidential & Professional" },
   { icon: "🎧", label: "Post-Consultation Support*" }
 ] as const;

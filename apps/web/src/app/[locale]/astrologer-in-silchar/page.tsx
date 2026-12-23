@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   return constructMetadata({
     title: "Astrologer in Silchar: Vedic Consultation",
-    description: `Vedic astrologers and Vastu specialists in Rangirkhari, Silchar (Assam ${SITE.contact.address.postalCode}). Visit Monday to Saturday, 10 AM to 8 PM, or consult online by video call.`,
+    description: `Vedic astrologers and Vastu specialists in Rangirkhari, Silchar (Assam ${SITE.contact.address.postalCode}). Visit Monday to Saturday, 10 AM to 8 PM, or consult online.`,
     path: PATH,
     locale: isValidLocale(locale) ? locale : "en"
   });
@@ -91,7 +91,7 @@ export default async function AstrologerInSilcharPage({ params }: { params: Prom
     {
       question: "Can I consult online if I live outside Silchar?",
       answer:
-        "Yes. Every consultation can be booked online and takes place by video call, so you can consult from Karimganj, Hailakandi, anywhere in the Barak Valley or anywhere in India."
+        "Yes. Every consultation can be booked online and takes place online, so you can consult from Karimganj, Hailakandi, anywhere in the Barak Valley or anywhere in India."
     },
     ...(speaksBengali
       ? [
@@ -160,7 +160,7 @@ export default async function AstrologerInSilcharPage({ params }: { params: Prom
           <h1 className="mt-3 font-serif text-3xl font-bold leading-tight text-white sm:text-5xl">Astrologer in Silchar</h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#D8D1EC]">
             AstroKraft is a Vedic astrology and certified gemstone store at {address}. You can visit us{" "}
-            {SITE.hours.display.replace(" IST", "")}, or book a consultation online by video call from anywhere in
+            {SITE.hours.display.replace(" IST", "")}, or book a consultation online from anywhere in
             India.{minPrice !== null ? ` Astrology consultations start at ${formatConsultationPrice(minPrice)}.` : ""}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">

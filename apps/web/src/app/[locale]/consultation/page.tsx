@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return constructMetadata({
     title: "Book an Astrologer Online: Career, Love, Kundli",
     description:
-      "Choose your topic and consult a verified Vedic astrologer or Vastu specialist by video call. Astrology consultations from ₹499, with secure online payment.",
+      "Choose your topic and consult a verified Vedic astrologer or Vastu specialist online. Astrology consultations from ₹499, with secure online payment.",
     path: "/consultation",
     locale: isValidLocale(locale) ? locale : "en"
   });

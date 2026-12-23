@@ -489,8 +489,8 @@ export function howItWorks(group: ConsultationGroupSlug) {
     title: "Your consultation",
     text:
       group === "business_vastu"
-        ? "Your sessions take place online by video call; the exact format for your business is confirmed when we schedule."
-        : "Your session takes place online by video call, with time for your questions."
+        ? "Your sessions take place online; the exact format for your business is confirmed when we schedule."
+        : "Your session takes place online, with time for your questions."
   }
   ];
 }
@@ -515,8 +515,8 @@ export function sharedConsultationFaqs(name: string, priceLabel: string | null, 
       question: "Is the consultation online?",
       answer:
         group === "business_vastu"
-          ? "Yes, sessions take place online by video call, so you can book from anywhere in India. The exact format for your business is confirmed when we schedule."
-          : "Yes. Consultations take place online by video call, so you can book from anywhere in India."
+          ? "Yes, sessions take place online, so you can book from anywhere in India. The exact format for your business is confirmed when we schedule."
+          : "Yes. Consultations take place online, so you can book from anywhere in India."
     }
   ];
 }

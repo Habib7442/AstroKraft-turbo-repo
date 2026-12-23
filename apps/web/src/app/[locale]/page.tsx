@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return constructMetadata({
     title: "Astrologer in Silchar & Lab-Certified Gemstones",
     description:
-      "Consult experienced Vedic astrologers from Silchar by video call, from ₹499. Lab-certified gemstones, Rudraksha and Vastu products, delivered across India.",
+      "Consult experienced Vedic astrologers from Silchar online, from ₹499. Lab-certified gemstones, Rudraksha and Vastu products, delivered across India.",
     path: "/",
     locale: isValidLocale(locale) ? locale : "en"
   });
